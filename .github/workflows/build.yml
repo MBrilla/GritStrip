@@ -1,0 +1,42 @@
+name: Build Windows VST3 & Installer
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build VST3 & Standalone (Release)
+        run: cmake --build build --config Release --parallel
+
+      - name: Package Windows Installer & Portable Zip
+        shell: pwsh
+        run: |
+          .\installer\build-installer.ps1
+          $zipStage = "dist\portable"
+          New-Item -ItemType Directory -Force -Path $zipStage | Out-Null
+          Copy-Item "build\GritStrip_artefacts\Release\VST3\GritStrip.vst3" $zipStage -Recurse -Force
+          Copy-Item "build\GritStrip_artefacts\Release\Standalone\GritStrip.exe" $zipStage -Force
+          Copy-Item "README.md" $zipStage -Force
+          Compress-Archive -Path "$zipStage\*" -DestinationPath "dist\GritStrip-1.0.0-Windows-x64.zip" -Force
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GritStrip-Windows-x64
+          path: |
+            dist/GritStrip-1.0.0-Setup.exe
+            dist/GritStrip-1.0.0-Windows-x64.zip

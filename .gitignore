@@ -1,0 +1,13 @@
+build/
+dist/
+installer/staging/
+cmake-build-*/
+out/
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln
+*.vcxproj*
+.DS_Store
+Thumbs.db
