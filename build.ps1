@@ -7,7 +7,7 @@ if ((Test-Path $cmakeBin) -and ($env:Path -notlike "*$cmakeBin*")) {
 }
 
 Write-Host "Configuring GritStrip (JUCE 8)..." -ForegroundColor Yellow
-cmake -B build -G "Visual Studio 17 2022" -A x64
+cmake -B build -A x64
 
 Write-Host "Building VST3 and Standalone (Release)..." -ForegroundColor Yellow
 cmake --build build --config Release --parallel
